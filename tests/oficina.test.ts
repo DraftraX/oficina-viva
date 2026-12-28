@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CATALOGO, departamento, departamentoDe, entiende, nombreEn, reparte } from '../src/datos.ts';
+import { CATALOGO, areasEn, departamento, departamentoDe, entiende, nombreEn, reparte } from '../src/datos.ts';
 import { creaPlano } from '../src/plano.ts';
 import { Oficina } from '../src/equipo.ts';
 
@@ -57,4 +57,10 @@ test('la gente vive, trabaja y termina sin atascarse', () => {
   o.cambia(['marketing', 'ventas']);
   assert.ok(o.gente.every((q) => ['direccion', 'marketing', 'ventas'].includes(q.dep)));
   for (let k = 0; k < 2000; k++) o.paso(0.05);
+});
+
+test('la inteligencia artificial tiene su área, aunque el nombre llegue cortado', () => {
+  assert.equal(departamento('Inteligencia artificial').id, 'ia');
+  assert.equal(departamento('Inteligencia artifici…').id, 'ia');
+  assert.deepEqual(areasEn('quiero ventas e IA'), ['ventas', 'ia']);
 });

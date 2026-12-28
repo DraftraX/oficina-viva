@@ -9,7 +9,7 @@
 <meta property="og:type" content="website"><meta property="og:locale" content="es_PE">
 <meta property="og:title" content="Oficina Viva"><meta property="og:description" content="La oficina en 3D donde ves trabajar a tus agentes de Claude Code.">
 <meta property="og:url" content="https://oficina.archity.pe/"><meta property="og:image" content="https://oficina.archity.pe/og.jpg">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#cfe0dc">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#dedfdc">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body data-vista="inicio">
@@ -20,8 +20,9 @@
 <header id="barra" hidden>
   <button id="marca" type="button" aria-label="Editar empresa"><span id="marca-logo"></span><span id="marca-nombre"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
   <div class="grupo">
-    <button id="conectar" type="button"><span class="punto"></span><span id="conectar-texto">Conectar con Claude Code</span></button>
+    <button id="ver-como" type="button"><span>Cómo funciona</span></button>
     <button id="ver-equipo" type="button" aria-expanded="false" aria-controls="panel">Equipo</button>
+    <button id="conectar" type="button"><span class="punto"></span><span id="conectar-texto">Conectar con Claude Code</span></button>
   </div>
 </header>
 
@@ -29,14 +30,14 @@
   <h1 class="oculto">Oficina Viva</h1>
   <section id="inicio" aria-labelledby="t-inicio">
     <form id="alta" novalidate>
-      <p class="sello">Oficina Viva</p>
+      <p class="sello"><img src="/logo.svg" alt="" width="28" height="28">Oficina Viva</p>
       <h2 id="t-inicio">Abre la oficina de tu empresa</h2>
-      <p class="guia" id="guia-inicio">Tus agentes de Claude trabajan aquí. Cuando no tienen nada que hacer, van por un café.</p>
+      <p class="guia" id="guia-inicio">Cada subagente de Claude Code entra a su área y ves en qué trabaja. <button type="button" class="texto" id="como-inicio">Cómo funciona</button></p>
       <label for="pedido-inicial">Cuéntame de tu empresa</label>
       <textarea id="pedido-inicial" rows="3" maxlength="400" placeholder="Mi empresa se llama Nube Verde y necesita marketing, desarrollo, seguridad y SEO"></textarea>
       <div class="dos">
         <div><label for="nombre">Nombre</label><input id="nombre" maxlength="32" autocomplete="organization" placeholder="Nube Verde"></div>
-        <div><span class="etiqueta" id="l-color">Color</span><label class="color"><input id="color" type="color" value="#e8573f" aria-labelledby="l-color"><span id="color-texto">#e8573f</span></label></div>
+        <div><span class="etiqueta" id="l-color">Color</span><label class="color"><input id="color" type="color" value="#1e2022" aria-labelledby="l-color"><span id="color-texto">#1e2022</span></label></div>
       </div>
       <div class="logo">
         <span id="vista-logo"></span>
@@ -53,8 +54,12 @@
 
   <aside id="panel" aria-label="Equipo" hidden>
     <div class="cabeza"><h2>Equipo</h2><p id="resumen" aria-live="polite"></p><button id="cerrar-panel" type="button" aria-label="Cerrar equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div id="pedidos" aria-live="polite"></div>
-    <div id="lista"></div>
+    <div class="rueda">
+      <div id="pedidos" aria-live="polite"></div>
+      <section id="ahora" hidden><h3>Trabajando ahora</h3><ol></ol></section>
+      <section id="hecho" hidden><h3>Terminado</h3><ol></ol></section>
+      <div id="lista"></div>
+    </div>
   </aside>
 
   <form id="mando" hidden>
@@ -66,6 +71,23 @@
   <div id="aviso" role="status"></div>
 </main>
 
+<dialog id="como" aria-labelledby="t-como">
+  <button class="cerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="t-como">Cómo trabaja con tu IA</h2>
+  <p>Tú sigues hablando con Claude Code. La oficina te muestra quién hace qué.</p>
+  <ol class="pasos">
+    <li><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 7h52v34H6zM6 15h52"/><path class="v" d="m14 23 5 4-5 4M24 31h14"/></svg><div><h3>Pides</h3><p>Escribes en Claude Code: «Rediseña la web y revisa la seguridad».</p></div></li>
+    <li><svg viewBox="0 0 64 48" aria-hidden="true"><circle cx="32" cy="11" r="6"/><path d="M32 17v8M11 35v-10h42v10M32 25v10"/><path class="v" d="M6 35h10v8H6zM27 35h10v8H27zM48 35h10v8H48z"/></svg><div><h3>Claude reparte</h3><p>Claude, en Dirección, divide el pedido y lanza un subagente por parte.</p></div></li>
+    <li><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 41V13l20-7v35M6 41h52V13H26"/><circle class="v" cx="42" cy="24" r="4"/><path class="v" d="M35 41v-5q0-5 7-5t7 5v5"/></svg><div><h3>Cada uno entra a su área</h3><p>La web va a Diseño y la revisión a Seguridad. Si falta un área, se abre.</p></div></li>
+    <li><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M12 5h30l10 10v28H12zM42 5v10h10"/><path class="v" d="m22 28 7 7 14-14"/></svg><div><h3>Terminan</h3><p>Aquí queda el registro. El resultado te lo entrega Claude en Claude Code.</p></div></li>
+  </ol>
+  <dl>
+    <div><dt>En vivo</dt><dd>Los agentes, sus tareas y sus tiempos son reales. Los paseos, el café y las charlas son animación.</dd></div>
+    <div><dt>Modo prueba</dt><dd>Sin conexión, el reparto y el avance son una simulación.</dd></div>
+    <div><dt>Privacidad</dt><dd>La página se conecta con tu propia computadora. Lee el título, el tipo y la actividad de cada agente, nunca tus mensajes ni tus archivos.</dd></div>
+  </dl>
+  <div class="acciones"><button type="button" class="boton" id="como-conectar">Conectar mi Claude Code</button><button type="button" class="texto" id="como-ejemplo">Ver un ejemplo</button></div>
+</dialog>
 <dialog id="ayuda" aria-labelledby="t-ayuda">
   <button class="cerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="t-ayuda">Conecta tu Claude Code</h2>

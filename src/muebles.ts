@@ -3,6 +3,7 @@ import { BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, Cyl
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DIRECCION, departamento, type Empresa } from './datos.ts';
+import { muebles, pizarra } from './cosas.ts';
 import { FONDO, MEDIO, SALA, type Plano, type Punto, type Sala } from './plano.ts';
 
 export const mezcla = (a: string, b: string, t: number) => `#${new Color(a).lerp(new Color(b), t).getHexString()}`;
@@ -32,11 +33,14 @@ export class Piezas {
 }
 
 const azarDe = (n: number) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
-const VERDES = ['#3f8a5b', '#5aa469', '#2f6f4c', '#7bb661'];
+const VERDES = ['#3d6b4c', '#56825c', '#2f5a41', '#6f9562'];
 const verde = (n: number) => VERDES[Math.abs(Math.floor(n)) % 4];
-const MADERA = '#c99a63', CLARO = '#fbf8f2', TINTA = '#23302e';
+const MADERA = '#b98d5e', CLARO = '#f2f1ee', TINTA = '#1e2022', METAL = '#8c9193', FUENTE = '"Schibsted Grotesk Variable", sans-serif';
+const luma = (hex: string) => { const c = new Color(hex); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; };
+/** El color de marca, aclarado lo justo para que un negro se siga leyendo como volumen. */
+const solido3d = (hex: string) => (luma(hex) < 0.02 ? mezcla(hex, '#ffffff', 0.035) : hex);
 
-const planta = (p: Piezas, x: number, z: number, n: number, alto = 1, maceta = '#e9e2d6') => {
+const planta = (p: Piezas, x: number, z: number, n: number, alto = 1, maceta = '#dddbd5') => {
   p.cil(0.2, 0.15, 0.32, maceta, x, 0, z, 16).cil(0.17, 0.17, 0.02, '#5b4636', x, 0.31, z, 16);
   const hojas = 6 + Math.floor(azarDe(n) * 3);
   for (let i = 0; i < hojas; i++) {
@@ -46,24 +50,25 @@ const planta = (p: Piezas, x: number, z: number, n: number, alto = 1, maceta = '
   p.bola(0.2 * alto, verde(n), x, 0.5 + 0.16 * alto, z, 1, 1.25, 1);
 };
 
-const silla = (p: Piezas, color: string, z = 0) => p
-  .caja(0.46, 0.08, 0.44, color, 0, 0.4, z, 0.04).caja(0.44, 0.44, 0.07, color, 0, 0.5, z - 0.23, 0.035)
-  .cil(0.035, 0.035, 0.32, '#8b9391', 0, 0.09, z, 10).caja(0.44, 0.05, 0.07, '#5d6765', 0, 0.04, z, 0.02).caja(0.07, 0.05, 0.44, '#5d6765', 0, 0.04, z, 0.02);
+const silla = (p: Piezas, z = 0) => p
+  .caja(0.46, 0.07, 0.44, '#2b2e30', 0, 0.4, z, 0.035).caja(0.44, 0.44, 0.06, '#2b2e30', 0, 0.5, z - 0.23, 0.03)
+  .cil(0.03, 0.03, 0.32, METAL, 0, 0.09, z, 10).caja(0.44, 0.04, 0.06, METAL, 0, 0.04, z, 0.02).caja(0.06, 0.04, 0.44, METAL, 0, 0.04, z, 0.02);
 
-function escritorio(p: Piezas, mesa: Punto, giro: number, color: string, n: number) {
+function escritorio(p: Piezas, mesa: Punto, giro: number, color: string, n: number, doble: boolean) {
   // Quien se sienta mira hacia +z local; su silla queda detrás.
   p.en(mesa, giro);
-  p.caja(1.62, 0.06, 0.76, '#eed9b8', 0, 0.7, 0, 0.03);
-  for (const x of [-0.72, 0.72]) p.caja(0.06, 0.7, 0.6, CLARO, x, 0, 0);
-  p.caja(1.4, 0.34, 0.03, color, 0, 0.34, 0.3);
-  p.caja(0.66, 0.4, 0.045, TINTA, 0, 0.86, 0.2, 0.02).caja(0.06, 0.12, 0.05, '#9aa3a1', 0, 0.76, 0.2).caja(0.26, 0.02, 0.16, '#9aa3a1', 0, 0.76, 0.2);
-  p.caja(0.44, 0.02, 0.15, '#f4f4f1', 0, 0.76, -0.12).caja(0.08, 0.025, 0.11, '#f4f4f1', 0.33, 0.76, -0.12);
+  p.caja(1.62, 0.05, 0.76, '#d9bf9b', 0, 0.71, 0, 0.012);
+  for (const x of [-0.74, 0.74]) p.caja(0.05, 0.71, 0.05, TINTA, x, 0, -0.3).caja(0.05, 0.71, 0.05, TINTA, x, 0, 0.3).caja(0.05, 0.05, 0.6, TINTA, x, 0.64, 0);
+  p.caja(1.42, 0.3, 0.025, '#e6e5e1', 0, 0.38, 0.32);
+  p.caja(0.66, 0.4, 0.04, TINTA, 0, 0.86, 0.2, 0.012).caja(0.05, 0.12, 0.05, METAL, 0, 0.76, 0.2).caja(0.26, 0.015, 0.16, METAL, 0, 0.76, 0.2);
+  if (doble) p.caja(0.42, 0.34, 0.035, TINTA, 0.56, 0.88, 0.14, 0.01, -0.42).caja(0.04, 0.14, 0.04, METAL, 0.56, 0.76, 0.16);
+  p.caja(0.44, 0.015, 0.15, CLARO, 0, 0.76, -0.12).caja(0.07, 0.02, 0.1, CLARO, 0.33, 0.76, -0.12);
   const k = azarDe(n);
-  if (k < 0.35) p.cil(0.05, 0.04, 0.1, color, -0.56, 0.76, -0.1, 12);
-  else if (k < 0.7) p.caja(0.24, 0.05, 0.3, '#ffffff', -0.55, 0.76, 0, 0, 0.2).caja(0.2, 0.05, 0.26, mezcla(color, '#ffffff', 0.4), -0.55, 0.81, 0, 0, -0.1);
-  else p.cil(0.07, 0.05, 0.1, '#ffffff', 0.62, 0.76, 0.15, 12).bola(0.11, verde(n), 0.62, 0.92, 0.15);
-  if (azarDe(n + 5) > 0.5) p.cil(0.08, 0.08, 0.02, TINTA, -0.6, 0.76, 0.22, 14).cil(0.012, 0.012, 0.34, TINTA, -0.6, 0.78, 0.22, 6).pon(new CylinderGeometry(0.05, 0.11, 0.1, 14), color, -0.55, 1.12, 0.18, 0.4);
-  silla(p, mezcla(color, '#23302e', 0.35), -0.8);
+  if (k < 0.35) p.cil(0.045, 0.038, 0.1, color, -0.56, 0.76, -0.1, 14);
+  else if (k < 0.7) p.caja(0.22, 0.035, 0.3, '#ffffff', -0.55, 0.76, 0, 0, 0.2).caja(0.18, 0.03, 0.24, TINTA, -0.55, 0.795, 0, 0, -0.1);
+  else if (!doble) p.cil(0.07, 0.05, 0.1, CLARO, 0.62, 0.76, 0.15, 14).bola(0.11, verde(n), 0.62, 0.92, 0.15);
+  if (azarDe(n + 5) > 0.5) p.cil(0.08, 0.08, 0.015, TINTA, -0.6, 0.76, 0.22, 16).cil(0.01, 0.01, 0.36, TINTA, -0.6, 0.77, 0.22, 6).pon(new CylinderGeometry(0.04, 0.1, 0.09, 16), TINTA, -0.55, 1.13, 0.18, 0.4);
+  silla(p, -0.8);
 }
 
 const lienzo = (w: number, h: number, pinta: (c: CanvasRenderingContext2D) => void) => {
@@ -73,157 +78,169 @@ const lienzo = (w: number, h: number, pinta: (c: CanvasRenderingContext2D) => vo
   return t;
 };
 
-const tablas = (w: number, d: number) => {
+/** Parquet de roble claro en espiga. */
+const parquet = (w: number, d: number) => {
   const t = lienzo(512, 512, (c) => {
-    for (let f = 0; f < 8; f++) for (let k = -1; k < 3; k++) {
-      const x = k * 256 + (f % 2) * 128 + (f % 3) * 40;
-      c.fillStyle = mezcla('#e7cda6', '#d6b588', azarDe(f * 7 + k * 3));
-      c.fillRect(x, f * 64, 255, 63);
-      c.fillStyle = 'rgba(120,80,40,.05)'; for (let v = 0; v < 3; v++) c.fillRect(x + 8, f * 64 + 12 + v * 18, 230, 1.5);
+    c.fillStyle = '#cdb999'; c.fillRect(0, 0, 512, 512);
+    const L = 128, A = 32;
+    for (let f = -5; f < 21; f++) for (let k = -3; k < 5; k++) {
+      const x = k * L * 2 + f * A, y = f * A;
+      for (const v of [0, 1]) {
+        c.fillStyle = mezcla('#dac8ab', '#c8b390', azarDe((((f % 16) + 16) % 16) * 7 + v * 31 + 3));
+        if (v) c.fillRect(x + L + 0.7, y + 0.7, A - 1.4, L - 1.4); else c.fillRect(x + 0.7, y + 0.7, L - 1.4, A - 1.4);
+      }
     }
   });
-  t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(w / 4, d / 4);
+  t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(w / 3.4, d / 3.4);
   return t;
 };
 
-/** Cartel con el logo y el nombre de la empresa. */
+const LOGO_CLARO = new WeakMap<HTMLImageElement, boolean>();
+/** Un logo casi blanco necesita un fondo oscuro para verse. */
+const esClaro = (i: HTMLImageElement) => {
+  let v = LOGO_CLARO.get(i);
+  if (v === undefined) {
+    const l = document.createElement('canvas'); l.width = l.height = 40;
+    const c = l.getContext('2d', { willReadFrequently: true })!; c.drawImage(i, 0, 0, 40, 40);
+    const d = c.getImageData(0, 0, 40, 40).data; let s = 0, n = 0;
+    for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 120) { s += (d[k] + d[k + 1] + d[k + 2]) / 765; n++; }
+    v = n > 0 && s / n > 0.82; LOGO_CLARO.set(i, v);
+  }
+  return v;
+};
+
+/** Logo y nombre de la empresa puestos directamente sobre la pared. */
 export function cartel(e: Empresa, logo: HTMLImageElement | null, ancho: number, alto: number) {
-  const t = lienzo(1024, Math.round((1024 * alto) / ancho), (c) => {
-    const W = c.canvas.width, H = c.canvas.height;
-    c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(0, 0, W, H, 44); c.fill();
-    c.fillStyle = e.color; c.fillRect(0, H - 22, W, 22);
-    const lado = H * 0.62, x0 = 56, y0 = (H - lado) / 2 - 8;
-    let tx = x0;
-    if (logo) {
-      const k = Math.min((logo.width > logo.height * 1.6 ? W * 0.42 : lado) / logo.width, lado / logo.height);
-      const w = logo.width * k, h = logo.height * k;
-      c.drawImage(logo, x0, (H - h) / 2 - 8, w, h); tx = x0 + w + 44;
-    } else {
-      c.fillStyle = e.color; c.beginPath(); c.roundRect(x0, y0, lado, lado, lado * 0.24); c.fill();
-      c.fillStyle = '#fff'; c.font = `800 ${lado * 0.62}px "Bricolage Grotesque Variable", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText((e.nombre.trim()[0] ?? 'O').toUpperCase(), x0 + lado / 2, y0 + lado / 2 + lado * 0.04); tx = x0 + lado + 44;
-    }
-    c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#14211f';
-    const nombre = e.nombre.trim() || 'Tu empresa';
-    let s = H * 0.44; c.font = `700 ${s}px "Bricolage Grotesque Variable", sans-serif`;
-    const cabe = W - tx - 40, m = c.measureText(nombre).width;
-    if (m > cabe) { s = Math.max(30, (s * cabe) / m); c.font = `700 ${s}px "Bricolage Grotesque Variable", sans-serif`; }
-    c.fillText(nombre, tx, H / 2 - 4, cabe);
+  const t = lienzo(1280, Math.round((1280 * alto) / ancho), (c) => {
+    const W = c.canvas.width, H = c.canvas.height, nombre = e.nombre.trim() || 'Tu empresa', oscuro = !!logo && esClaro(logo);
+    let s = H * 0.5; const pon = () => { c.font = `700 ${s}px ${FUENTE}`; return c.measureText(nombre).width; };
+    const lw = logo ? Math.min(W * 0.36, (logo.width / logo.height) * H * 0.62) : 0, lh = logo ? (lw * logo.height) / logo.width : 0, aire = logo ? H * 0.2 : 0, cabe = W - lw - aire - 80;
+    if (pon() > cabe) { s = Math.max(34, (s * cabe) / pon()); pon(); }
+    const tw = Math.min(cabe, c.measureText(nombre).width), x0 = (W - tw - lw - aire) / 2;
+    if (oscuro) { c.fillStyle = '#1e2022'; c.fillRect(x0 - 50, 0, tw + lw + aire + 100, H); }
+    if (logo) c.drawImage(logo, x0, (H - lh) / 2, lw, lh);
+    c.textBaseline = 'middle'; c.fillStyle = oscuro ? '#ffffff' : luma(e.color) < 0.3 ? e.color : '#1e2022';
+    c.fillText(nombre, x0 + lw + aire, H / 2 + s * 0.04, cabe);
   });
   return new Mesh(new PlaneGeometry(ancho, alto), new MeshBasicMaterial({ map: t, transparent: true }));
 }
+/** El nombre en el canto de la base, como en una maqueta. */
+const canto = (e: Empresa, base: string) => new Mesh(new PlaneGeometry(9, 0.5), new MeshBasicMaterial({ transparent: true, map: lienzo(1800, 100, (c) => {
+  c.font = `650 80px ${FUENTE}`; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = luma(base) > 0.35 ? '#1e2022' : '#ffffff'; c.fillText(e.nombre.trim() || 'Tu empresa', 1780, 53, 1700);
+}) }));
 
 export interface Fijo { grupo: Group; pantallas: { sala: string; puesto: number; malla: Mesh<PlaneGeometry, MeshBasicMaterial> }[]; ventanas: MeshBasicMaterial; pelota: Mesh }
 
 export function construye(plano: Plano, e: Empresa, logo: HTMLImageElement | null): Fijo {
-  const grupo = new Group(), p = new Piezas(), vidrio = new Piezas(), cielo = new Piezas();
+  const grupo = new Group(), p = new Piezas(), vidrio = new Piezas(), cielo = new Piezas(), O = { x: 0, z: 0 };
   const { ancho } = plano, izq = -ancho / 2, der = ancho / 2, N = -MEDIO - FONDO, S = MEDIO + FONDO;
-  const MURO = '#f5f1ea', BAJO = 0.95, ALTO = 2.55;
-  p.en({ x: 0, z: 0 });
-  p.caja(ancho + 0.9, 0.5, S * 2 + 0.9, '#b9aa95', 0, -0.56, 0, 0.2);
+  const MURO = '#f1f0ed', BAJO = 0.95, ALTO = 2.55, marca = solido3d(e.color);
+  p.en(O).caja(ancho + 1, 0.74, S * 2 + 1, marca, 0, -0.8, 0);
 
-  const piso = new Mesh(new PlaneGeometry(ancho, S * 2), new MeshLambertMaterial({ map: tablas(ancho, S * 2) }));
+  const piso = new Mesh(new PlaneGeometry(ancho, S * 2), new MeshLambertMaterial({ map: parquet(ancho, S * 2) }));
   piso.rotation.x = -Math.PI / 2; piso.position.y = -0.05; piso.receiveShadow = true; grupo.add(piso);
 
   // Muros altos al fondo (norte y oeste) y bajos por delante, para ver todo por dentro.
-  const alfeizar = (n: number, largo: number, pon: (u: number, y: number, w: number, h: number, c: string, q: Piezas) => void) => {
-    const paso = largo / n;
-    for (let i = 0; i < n; i++) { const u = -largo / 2 + (i + 0.5) * paso; pon(u, 0.95, paso * 0.72, 1.18, '#d7cfc2', p); pon(u, 1.01, paso * 0.72 - 0.12, 1.06, '#ffffff', cielo); }
-  };
-  p.caja(ancho + 0.36, ALTO, 0.2, MURO, 0, -0.05, N - 0.1);
-  alfeizar(plano.columnas * 2, ancho, (u, y, w, h, c, q) => q.en({ x: 0, z: 0 }).caja(w, h, q === p ? 0.05 : 0.03, c, u, y, N + (q === p ? 0.02 : 0.045)));
-  p.en({ x: 0, z: 0 }).caja(0.2, ALTO, S * 2 + 0.2, MURO, izq - 0.1, -0.05, 0);
-  p.caja(ancho + 0.36, 0.42, 0.2, MURO, 0, -0.05, S + 0.1).caja(0.2, 0.42, S * 2 + 0.2, MURO, der + 0.1, -0.05, 0);
+  p.caja(ancho + 0.36, ALTO, 0.2, MURO, 0, -0.05, N - 0.1).caja(0.2, ALTO, S * 2 + 0.2, MURO, izq - 0.1, -0.05, 0);
+  p.caja(ancho + 0.36, 0.05, 0.22, TINTA, 0, ALTO - 0.05, N - 0.1).caja(0.22, 0.05, S * 2 + 0.2, TINTA, izq - 0.1, ALTO - 0.05, 0);
+  p.caja(ancho + 0.36, 0.36, 0.2, MURO, 0, -0.05, S + 0.1).caja(0.2, 0.36, S * 2 + 0.2, MURO, der + 0.1, -0.05, 0);
+  p.caja(ancho + 0.36, 0.04, 0.22, TINTA, 0, 0.31, S + 0.1).caja(0.22, 0.04, S * 2 + 0.2, TINTA, der + 0.1, 0.31, 0);
+  const n = plano.columnas * 2, paso = ancho / n;
+  for (let i = 0; i < n; i++) { // ventanas con perfil negro
+    const u = izq + (i + 0.5) * paso, w = paso * 0.76;
+    p.caja(w, 1.3, 0.04, TINTA, u, 0.9, N + 0.02); cielo.en(O);
+    for (const k of [-1, 0, 1]) cielo.caja(w / 3 - 0.06, 1.2, 0.03, '#ffffff', u + (k * w) / 3, 0.95, N + 0.035);
+  }
 
   const pantallas: Fijo['pantallas'] = [];
   const muroLado = new Set<string>();
+  /** Mampara de vidrio con perfil negro. */
+  const mampara = (w: number, x: number, z: number) => {
+    p.en(O).caja(w, 0.05, 0.07, TINTA, x, 1.12, z).caja(w, 0.06, 0.07, TINTA, x, 0, z); vidrio.en(O).caja(w, 1.06, 0.02, '#ffffff', x, 0.06, z);
+    const k = Math.round(w / 0.85); for (let i = 0; i <= k; i++) p.caja(0.045, 1.12, 0.06, TINTA, x - w / 2 + (i * w) / k, 0, z);
+  };
   const habitacion = (s: Sala, viva: boolean) => {
-    const color = viva ? colorDe(s.id) : '#8aa79b';
-    p.en({ x: 0, z: 0 });
-    p.caja(SALA - 0.1, 0.05, FONDO - 0.1, viva ? mezcla(color, '#ffffff', 0.7) : '#cfe0cd', s.cx, -0.045, s.cz);
+    const color = viva ? colorDe(s.id) : '#8aa79b', id = departamento(s.id).id, v = s.norte ? 1 : -1;
+    p.en(O).caja(SALA - 0.1, 0.05, FONDO - 0.1, viva ? mezcla('#c4c5c3', color, 0.08) : '#b9c2b2', s.cx, -0.045, s.cz);
     for (const x of [s.x0, s.x1]) {
       const k = `${x.toFixed(1)}|${s.norte}`;
       if (muroLado.has(k) || Math.abs(x - izq) < 0.01 || Math.abs(x - der) < 0.01) continue;
       muroLado.add(k);
-      p.caja(0.14, BAJO, FONDO, MURO, x, 0, s.cz).caja(0.18, 0.05, FONDO, '#ffffff', x, BAJO, s.cz);
+      p.en(O).caja(0.12, BAJO, FONDO, MURO, x, 0, s.cz).caja(0.14, 0.04, FONDO, TINTA, x, BAJO, s.cz);
     }
     if (!viva) {
-      const v = s.norte ? 1 : -1;
       planta(p, s.x0 + 0.7, s.cz - v * 2.1, s.cx + 3, 1.5); planta(p, s.x1 - 0.7, s.cz - v * 2.2, s.cx + 7, 1.2); planta(p, s.x1 - 0.8, s.cz + v * 1.9, s.cx + 9, 0.9); planta(p, s.x0 + 0.8, s.cz + v * 1.8, s.cx + 4, 1);
       return;
     }
     const zp = s.norte ? s.z1 : s.z0;
-    for (const l of [-1, 1]) p.caja(SALA / 2 - 1, BAJO, 0.14, MURO, s.cx + l * (SALA / 4 + 0.5), 0, zp).caja(SALA / 2 - 1, 0.07, 0.19, color, s.cx + l * (SALA / 4 + 0.5), BAJO, zp);
-    p.caja(1.9, 0.02, 0.8, mezcla(color, '#ffffff', 0.25), s.cx, 0.005, zp + (s.norte ? -0.55 : 0.55));
+    for (const l of [-1, 1]) mampara(SALA / 2 - 1, s.cx + l * (SALA / 4 + 0.5), zp);
+    p.en(O).caja(1.96, 0.02, 0.16, color, s.cx, 0.001, zp);
     const puestos = s.id === 'direccion' ? s.puestos.slice(0, 1) : s.puestos;
     puestos.forEach((q, i) => {
-      escritorio(p, q.mesa, q.giro, color, i + Math.round(s.cx * 3) + (s.norte ? 0 : 40));
-      const m = new Mesh(new PlaneGeometry(0.6, 0.34), new MeshBasicMaterial({ color: '#33413f' }));
+      escritorio(p, q.mesa, q.giro, color, i + Math.round(s.cx * 3) + (s.norte ? 0 : 40), ['desarrollo', 'seguridad', 'datos', 'ia'].includes(id));
+      const m = new Mesh(new PlaneGeometry(0.61, 0.35), new MeshBasicMaterial({ color: '#33383a' }));
       const d = q.giro === 0 ? 1 : -1;
-      m.position.set(q.mesa.x, 1.06, q.mesa.z + d * 0.174); m.rotation.y = q.giro === 0 ? Math.PI : 0;
+      m.position.set(q.mesa.x, 1.06, q.mesa.z + d * 0.176); m.rotation.y = q.giro === 0 ? Math.PI : 0;
       grupo.add(m); pantallas.push({ sala: s.id, puesto: i, malla: m });
     });
-    const zf = s.norte ? s.z0 + 0.16 : s.z1 - 0.16, v = s.norte ? 1 : -1;
-    if (s.norte) p.en({ x: 0, z: 0 }).caja(2.3, 1.06, 0.06, '#c8cfcc', s.cx, 0.92, zf - 0.02, 0.02).caja(2.2, 0.96, 0.03, '#ffffff', s.cx, 0.97, zf + 0.02);
-    else { vidrio.en({ x: 0, z: 0 }).caja(2.2, 0.9, 0.03, '#ffffff', s.cx, 0.7, zf); for (const l of [-1.1, 1.1]) p.en({ x: 0, z: 0 }).caja(0.05, 1.62, 0.05, '#8b9391', s.cx + l, 0, zf); }
-    if (s.norte) {
-      const y = [1.72, 1.56, 1.4, 1.24], w = [1.1, 0.7, 1.3, 0.5];
-      y.forEach((h, i) => p.caja(w[i], 0.045, 0.012, i % 2 ? color : '#7d8a87', s.cx - 0.9 + w[i] / 2, h, zf + 0.04));
-      p.caja(0.34, 0.34, 0.012, mezcla(color, '#ffffff', 0.35), s.cx + 0.72, 1.4, zf + 0.04);
-    }
-    planta(p, s.x0 + 0.55, zf + v * 0.45, s.cx + 2, 1.1); planta(p, s.x1 - 0.55, zf + v * 0.45, s.cx + 5, 1.35, mezcla(color, '#ffffff', 0.45));
+    const zf = s.norte ? s.z0 + 0.16 : s.z1 - 0.16;
+    if (s.norte) p.en(O).caja(2.32, 1.08, 0.05, TINTA, s.cx, 0.96, zf - 0.03).caja(2.24, 1, 0.03, '#fbfbfa', s.cx, 1, zf);
+    else { vidrio.en(O).caja(2.3, 1, 0.03, '#ffffff', s.cx, 0.7, zf); for (const l of [-1.15, 1.15]) p.en(O).caja(0.05, 1.72, 0.05, TINTA, s.cx + l, 0, zf); }
+    p.en({ x: s.cx, z: zf }, s.norte ? 0 : Math.PI, s.norte ? 1.02 : 0.72); pizarra(p, id, color);
+    p.en(O); planta(p, s.x0 + 0.5, zf + v * 0.4, s.cx + 2, 1.1); planta(p, s.x1 - 0.5, zf + v * 0.4, s.cx + 5, 1.35, '#2b2e30');
     if (s.id === 'direccion') {
-      p.en({ x: s.cx + 1.95, z: s.cz + v * -1.1 });
-      p.caja(1.5, 0.3, 0.7, '#e8573f', 0, 0.1, 0, 0.1).caja(1.5, 0.42, 0.2, '#e8573f', 0, 0.36, -0.3, 0.08);
-      p.en({ x: 0, z: 0 }).cil(1.35, 1.35, 0.02, mezcla(e.color, '#ffffff', 0.45), s.cx + 1.7, 0.01, s.cz + v * 0.6, 40);
-      p.en({ x: s.x0 + 0.45, z: s.cz + 0.8 }).caja(0.42, 1.1, 1.3, MADERA, 0, 0, 0, 0.03);
-      ['#e8573f', '#2f6fde', '#e0a100', '#1f8f6b', '#fff', '#a457d6'].forEach((c, i) => p.caja(0.2, 0.26, 0.12, c, 0.02, 1.1, -0.5 + i * 0.14));
+      p.en(O).cil(1.35, 1.35, 0.02, mezcla(marca, '#dcdbd7', 0.72), s.cx + 1.7, 0.01, s.cz - 0.5, 44);
+      p.en({ x: s.cx + 1.95, z: s.cz - 1.1 }).caja(1.6, 0.3, 0.7, '#a7774d', 0, 0.1, 0, 0.09).caja(1.6, 0.42, 0.2, '#93663f', 0, 0.36, -0.3, 0.07);
+      p.en({ x: s.cx + 1.95, z: s.cz + 0.05 }).cil(0.34, 0.34, 0.04, TINTA, 0, 0.32, 0, 28).cil(0.03, 0.03, 0.32, TINTA).caja(0.24, 0.03, 0.18, '#ffffff', 0, 0.36, 0, 0, 0.4);
+      p.en({ x: s.x0 + 0.34, z: s.cz + 0.4 }, Math.PI / 2); muebles('legal')[0](p, color);
     } else {
-      p.en({ x: s.x0 + 0.36, z: s.cz + v * 0.4 }).caja(0.4, 0.82, 1.1, CLARO, 0, 0, 0, 0.03).caja(0.41, 0.02, 1.02, color, 0.01, 0.4, 0);
+      const [a, b] = muebles(id), z = s.cz + (s.norte ? -0.3 : 0.3);
+      p.en({ x: s.x0 + 0.36, z }, Math.PI / 2); a(p, color); p.en({ x: s.x1 - 0.36, z }, -Math.PI / 2); b(p, color);
     }
   };
   plano.salas.forEach((s) => habitacion(s, true)); plano.libres.forEach((s) => habitacion(s, false));
 
   // Barra de café
   const { cafe } = plano;
-  p.en(cafe).caja(1, 0.98, 4.3, mezcla(e.color, '#23302e', 0.15), 0, 0, 0, 0.06).caja(1.14, 0.07, 4.44, '#f3e7d3', 0, 0.98, 0, 0.03);
-  for (let i = 0; i < 10; i++) p.caja(0.03, 0.8, 0.3, mezcla(e.color, '#ffffff', 0.12), 0.5, 0.08, -1.9 + i * 0.42);
-  p.caja(0.5, 0.46, 0.72, '#d5dbd9', -0.1, 1.05, 0, 0.06).caja(0.3, 0.05, 0.66, TINTA, 0.16, 1.05, 0).caja(0.3, 0.1, 0.6, TINTA, 0.12, 1.36, 0, 0.03).cil(0.025, 0.025, 0.12, '#8b9391', 0.22, 1.24, -0.14, 8).cil(0.025, 0.025, 0.12, '#8b9391', 0.22, 1.24, 0.14, 8);
-  for (let i = 0; i < 5; i++) p.cil(0.055, 0.042, 0.1, ['#fff', e.color, '#fff', '#e0a100', '#fff'][i], -0.2 + (i % 2) * 0.16, 1.05, 0.9 + i * 0.15, 12);
-  p.cil(0.17, 0.17, 0.03, '#ffffff', 0.05, 1.05, -1.2).cil(0.16, 0.16, 0.13, '#8a5a35', 0.05, 1.08, -1.2).bola(0.04, '#d64545', 0.05, 1.24, -1.2);
-  p.cil(0.12, 0.09, 0.2, '#ffffff', 0, 1.05, -1.75, 14); for (const [x, z] of [[-0.04, -1.8], [0.05, -1.72], [0, -1.68]]) p.bola(0.065, '#e0a100', x, 1.27, z);
-  for (const y of [1.55]) p.en({ x: izq + 0.13, z: 3.35 }).caja(0.26, 0.05, 1.5, MADERA, 0, y, 0);
+  p.en(cafe).caja(0.96, 0.98, 4.3, marca, 0, 0, 0, 0.02).caja(1.12, 0.06, 4.44, '#d9bf9b', 0, 0.98, 0, 0.015);
+  for (let i = 0; i < 21; i++) p.caja(0.03, 0.86, 0.07, mezcla(marca, '#ffffff', 0.13), 0.49, 0.06, -2.05 + i * 0.205);
+  p.caja(0.5, 0.46, 0.72, '#c9cccc', -0.1, 1.04, 0, 0.03).caja(0.3, 0.05, 0.66, TINTA, 0.16, 1.04, 0).caja(0.3, 0.1, 0.6, TINTA, 0.12, 1.35, 0, 0.02).cil(0.025, 0.025, 0.12, METAL, 0.22, 1.23, -0.14, 8).cil(0.025, 0.025, 0.12, METAL, 0.22, 1.23, 0.14, 8);
+  for (let i = 0; i < 5; i++) p.cil(0.055, 0.042, 0.1, i % 2 ? TINTA : '#ffffff', -0.2 + (i % 2) * 0.16, 1.04, 0.9 + i * 0.15, 14);
+  p.cil(0.17, 0.17, 0.03, '#ffffff', 0.05, 1.04, -1.2).cil(0.16, 0.16, 0.13, '#8a5a35', 0.05, 1.07, -1.2);
+  p.cil(0.13, 0.09, 0.12, '#ffffff', 0, 1.04, -1.75, 16); for (const [x, z] of [[-0.05, -1.8], [0.06, -1.74], [0, -1.68]]) p.bola(0.065, '#c98a2b', x, 1.18, z);
+  p.en({ x: izq + 0.15, z: 3.35 }).caja(0.28, 0.04, 1.5, MADERA, 0, 1.45, 0); for (let i = 0; i < 5; i++) p.cil(0.06, 0.06, 0.18 + (i % 3) * 0.05, ['#e8e5de', TINTA, '#a4512f', '#e8e5de', '#8a8780'][i], 0.02, 1.49, -0.52 + i * 0.26, 14);
 
-  for (const m of plano.mesasAltas) p.en(m).cil(0.38, 0.38, 0.05, '#ffffff', 0, 1, 0, 28).cil(0.04, 0.04, 1, '#8b9391', 0, 0, 0, 10).cil(0.24, 0.26, 0.04, '#8b9391');
+  for (const m of plano.mesasAltas) p.en(m).cil(0.38, 0.38, 0.04, '#d9bf9b', 0, 1.01, 0, 32).cil(0.03, 0.03, 1, TINTA, 0, 0, 0, 10).cil(0.24, 0.25, 0.03, TINTA, 0, 0, 0, 28);
 
   // Mesa de reunión
-  p.en(plano.reunion).caja(4.6, 0.015, 3.1, mezcla(e.color, '#ffffff', 0.62), 0, 0.0, 0).caja(3.3, 0.08, 1.05, MADERA, 0, 0.7, 0, 0.04).caja(0.5, 0.7, 0.5, CLARO, -1, 0, 0, 0.04).caja(0.5, 0.7, 0.5, CLARO, 1, 0, 0, 0.04);
-  p.caja(0.34, 0.02, 0.24, '#c5cccb', -1, 0.78, -0.25).caja(0.34, 0.22, 0.02, '#c5cccb', -1, 0.79, -0.12).caja(0.3, 0.02, 0.4, '#ffffff', 0.4, 0.78, 0.1, 0, 0.3).cil(0.1, 0.08, 0.14, e.color, 0, 0.78, 0, 14).bola(0.14, VERDES[1], 0, 1.0, 0);
-  for (const l of plano.lugares.filter((x) => x.tipo === 'reunion')) { p.en(l, l.giro).cil(0.2, 0.2, 0.08, '#eed9b8', 0, 0.4, 0, 18).cil(0.04, 0.12, 0.4, '#8b9391', 0, 0, 0, 10); }
+  p.en(plano.reunion).caja(4.6, 0.015, 3.1, mezcla(marca, '#dcdbd7', 0.72), 0, 0, 0).caja(3.3, 0.06, 1.05, MADERA, 0, 0.72, 0, 0.015);
+  for (const x of [-1.2, 1.2]) p.caja(0.06, 0.72, 0.8, TINTA, x, 0, 0).caja(0.3, 0.03, 0.8, TINTA, x, 0, 0);
+  p.caja(0.34, 0.015, 0.24, '#b9bdbd', -1, 0.78, -0.25).caja(0.34, 0.22, 0.015, '#b9bdbd', -1, 0.79, -0.12).caja(0.3, 0.02, 0.4, '#ffffff', 0.4, 0.78, 0.1, 0, 0.3).cil(0.1, 0.08, 0.14, CLARO, 0, 0.78, 0, 16).bola(0.15, VERDES[1], 0, 1.0, 0);
+  for (const l of plano.lugares.filter((x) => x.tipo === 'reunion')) p.en(l, l.giro).cil(0.2, 0.2, 0.06, TINTA, 0, 0.41, 0, 22).cil(0.03, 0.03, 0.41, METAL, 0, 0, 0, 10).cil(0.16, 0.17, 0.02, METAL, 0, 0, 0, 22);
 
   // Descanso
-  p.en(plano.sofa).cil(1.7, 1.7, 0.015, '#f2dcc4', 0, 0, 0.2, 44);
-  p.caja(2.9, 0.34, 0.8, '#5b86c9', 0, 0.06, -0.75, 0.12).caja(2.9, 0.5, 0.26, '#4c76b8', 0, 0.36, -1.1, 0.1).caja(0.26, 0.34, 0.8, '#4c76b8', -1.42, 0.3, -0.75, 0.1).caja(0.26, 0.34, 0.8, '#4c76b8', 1.42, 0.3, -0.75, 0.1);
-  p.caja(0.34, 0.3, 0.12, '#f0c14b', -1.05, 0.46, -0.9, 0.05).caja(0.34, 0.3, 0.12, '#f4f0e8', 1.05, 0.46, -0.9, 0.05);
-  p.caja(1.2, 0.06, 0.5, MADERA, 0, 0.34, 0.78, 0.03).caja(0.06, 0.34, 0.4, TINTA, -0.45, 0, 0.78).caja(0.06, 0.34, 0.4, TINTA, 0.45, 0, 0.78).caja(0.26, 0.03, 0.2, e.color, 0.2, 0.4, 0.78, 0, 0.3).cil(0.05, 0.04, 0.09, '#fff', -0.25, 0.4, 0.8, 12);
+  p.en(plano.sofa).cil(1.7, 1.7, 0.015, '#d8d6d0', 0, 0, 0.2, 48);
+  p.caja(2.9, 0.34, 0.8, '#a7774d', 0, 0.06, -0.75, 0.09).caja(2.9, 0.5, 0.24, '#93663f', 0, 0.36, -1.1, 0.08).caja(0.24, 0.32, 0.8, '#93663f', -1.42, 0.3, -0.75, 0.07).caja(0.24, 0.32, 0.8, '#93663f', 1.42, 0.3, -0.75, 0.07);
+  p.caja(0.34, 0.3, 0.12, CLARO, -1.05, 0.46, -0.9, 0.05).caja(0.34, 0.3, 0.12, TINTA, 1.05, 0.46, -0.9, 0.05);
+  p.caja(1.2, 0.05, 0.5, TINTA, 0, 0.35, 0.78, 0.01).caja(0.05, 0.35, 0.4, TINTA, -0.5, 0, 0.78).caja(0.05, 0.35, 0.4, TINTA, 0.5, 0, 0.78).caja(0.26, 0.03, 0.2, '#ffffff', 0.2, 0.4, 0.78, 0, 0.3).cil(0.05, 0.04, 0.09, '#fff', -0.25, 0.4, 0.8, 14);
 
-  p.en(plano.juego).caja(2.4, 0.06, 1.25, '#2d7a68', 0, 0.7, 0, 0.02).caja(2.4, 0.065, 0.03, '#ffffff', 0, 0.7, 0).caja(0.02, 0.17, 1.35, '#ffffff', 0, 0.76, 0);
-  for (const x of [-0.95, 0.95]) for (const z of [-0.45, 0.45]) p.caja(0.06, 0.7, 0.06, TINTA, x, 0, z);
+  p.en(plano.juego).caja(2.4, 0.05, 1.25, '#2f5a4c', 0, 0.71, 0).caja(2.4, 0.055, 0.025, '#ffffff', 0, 0.71, 0).caja(0.02, 0.15, 1.35, '#ffffff', 0, 0.76, 0);
+  for (const x of [-0.95, 0.95]) for (const z of [-0.45, 0.45]) p.caja(0.05, 0.71, 0.05, TINTA, x, 0, z);
 
   for (const j of plano.jardines) {
-    p.en(j).caja(1.0, 0.42, 2.1, CLARO, 0, 0, 0, 0.06).caja(0.86, 0.03, 1.96, '#5b4636', 0, 0.41, 0);
-    for (let i = 0; i < 9; i++) p.bola(0.2 + azarDe(j.x + i) * 0.14, VERDES[i % 4], (azarDe(i * 3 + j.x) - 0.5) * 0.5, 0.58 + azarDe(i + j.x * 2) * 0.24, -0.8 + i * 0.2, 1, 1.2, 1);
-    for (let i = 0; i < 4; i++) p.bola(0.05, ['#f0c14b', '#e8573f', '#ffffff', '#d9488b'][i], (azarDe(i + 30) - 0.5) * 0.5, 0.95, -0.7 + i * 0.45);
+    p.en(j).caja(1.0, 0.42, 2.1, TINTA, 0, 0, 0, 0.02).caja(0.9, 0.03, 2, '#4b3a2e', 0, 0.41, 0);
+    for (let i = 0; i < 12; i++) p.bola(0.17 + azarDe(j.x + i) * 0.13, VERDES[i % 4], (azarDe(i * 3 + j.x) - 0.5) * 0.52, 0.56 + azarDe(i + j.x * 2) * 0.3, -0.85 + i * 0.155, 1, 1.25, 1);
   }
 
   const solido = new Mesh(p.geometria(), new MeshLambertMaterial({ vertexColors: true }));
   solido.castShadow = solido.receiveShadow = true; grupo.add(solido);
-  const ventanas = new MeshBasicMaterial({ color: '#cfe9f5' });
+  const ventanas = new MeshBasicMaterial({ color: '#e4edf0' });
   grupo.add(new Mesh(cielo.geometria(), ventanas));
-  if (plano.salas.some((s) => !s.norte)) grupo.add(new Mesh(vidrio.geometria(), new MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.45, depthWrite: false, side: DoubleSide })));
+  grupo.add(new Mesh(vidrio.geometria(), new MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, side: DoubleSide })));
 
-  const letrero = cartel(e, logo, 4.6, 1.15);
-  letrero.position.set(izq + 0.04, 1.86, 0); letrero.rotation.y = Math.PI / 2; grupo.add(letrero);
+  const letrero = cartel(e, logo, 5.2, 1.0);
+  letrero.position.set(izq + 0.02, 1.95, 0); letrero.rotation.y = Math.PI / 2; grupo.add(letrero);
+  const nombre = canto(e, marca); nombre.position.set(der + 0.51, -0.43, -S + 4.4); nombre.rotation.y = Math.PI / 2; grupo.add(nombre);
   const pelota = new Mesh(new SphereGeometry(0.045, 10, 8), new MeshBasicMaterial({ color: '#ffffff' })); pelota.visible = false; grupo.add(pelota);
   return { grupo, pantallas, ventanas, pelota };
 }

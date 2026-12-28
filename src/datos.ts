@@ -21,7 +21,7 @@ const dep = (id: string, nombre: string, color: string, roles: string, claves: R
 });
 
 export const CATALOGO: Departamento[] = [
-  dep('marketing', 'Marketing', '#e8573f', 'Estrategia, Redacción, Redes sociales, Campañas',
+  dep('marketing', 'Marketing', '#d9532c', 'Estrategia, Redacción, Redes sociales, Campañas',
     /marketing|mercadeo|campa(ñ|n)a|publicidad|anuncio|redes|instagram|tiktok|facebook|marca|lanza|contenido|copy|bolet[ií]n|newsletter|brand|social/i,
     'Define el mensaje y a quién va | Escribe los textos | Prepara las publicaciones'),
   dep('desarrollo', 'Desarrollo', '#2f6fde', 'Frontend, Backend, Arquitectura, Móvil',
@@ -60,9 +60,12 @@ export const CATALOGO: Departamento[] = [
   dep('calidad', 'Calidad', '#c2475a', 'Pruebas, Revisión, Automatización, Entregas',
     /calidad|prueba|\btest|verifica|\bqa\b|revis|review|evaluator|e2e/i,
     'Escribe los casos de prueba | Prueba todo el recorrido | Reporta lo que falla'),
+  dep('ia', 'Inteligencia artificial', '#4c5fd0', 'Agentes, Modelos, Automatización, Evaluación',
+    /inteligencia artificial|\bia\b|\bai\b|\bllm\b|\bprompts?\b|machine learning|chatbot|automatiza|modelo de lenguaje/i,
+    'Elige el modelo | Conecta los datos y escribe las instrucciones | Mide las respuestas'),
 ];
 
-export const DIRECCION: Departamento = dep('direccion', 'Dirección', '#5f7787', 'Dirección', /$^/,
+export const DIRECCION: Departamento = dep('direccion', 'Dirección', '#5b6266', 'Dirección', /$^/,
   'Lee el pedido | Lo divide en partes | Reparte el trabajo');
 
 export const MAX_DEPARTAMENTOS = 9;
@@ -75,7 +78,7 @@ const recorta = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1).t
 export function departamento(nombre: string): Departamento {
   const l = llano(nombre);
   if (l === 'direccion') return DIRECCION;
-  const exacto = CATALOGO.find((d) => d.id === l || llano(d.nombre) === l);
+  const exacto = CATALOGO.find((d) => d.id === l || llano(d.nombre) === l || (l.endsWith('…') && l.length > 6 && llano(d.nombre).startsWith(l.slice(0, -1))));
   if (exacto) return exacto;
   const suma = [...l].reduce((a, c) => a + c.charCodeAt(0), 0);
   const limpio = recorta(nombre.trim().replace(/\s+/g, ' '), 22);
@@ -90,7 +93,7 @@ const NOMBRES_AREA = CATALOGO.map((d) => ({ d, re: new RegExp(`(^|[^a-z])(${llan
 const OTROS_NOMBRES: [RegExp, string][] = [
   [/(^|[^a-z])(rr\.? ?hh|recursos humanos|talento)/, 'personas'], [/programacion|tecnologia|ingenieria|(^|[^a-z])ti(?![a-z])/, 'desarrollo'],
   [/ciberseguridad/, 'seguridad'], [/contabilidad|tesoreria|administracion/, 'finanzas'], [/atencion al cliente|servicio al cliente/, 'soporte'],
-  [/publicidad|redes sociales/, 'marketing'], [/comercial/, 'ventas'], [/(^|[^a-z])(qa|pruebas)(?![a-z])/, 'calidad'],
+  [/publicidad|redes sociales/, 'marketing'], [/(^|[^a-z])(ia|ai)(?![a-z])/, 'ia'], [/comercial/, 'ventas'], [/(^|[^a-z])(qa|pruebas)(?![a-z])/, 'calidad'],
 ];
 
 /** Áreas nombradas en un texto, en el orden en que aparecen. */

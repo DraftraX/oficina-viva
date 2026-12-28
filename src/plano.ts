@@ -67,6 +67,7 @@ export function creaPlano(ids: string[]): Plano {
   ];
   for (const s of salas) {
     for (const p of s.puestos) bloques.push({ ...p.mesa, w: 1.7, d: 0.8 });
+    for (const x of [s.x0 + 0.36, s.x1 - 0.36]) bloques.push({ x, z: s.cz + (s.norte ? -0.3 : 0.3), w: 0.4, d: 1.4 });
     const zp = s.norte ? s.z1 : s.z0;
     for (const lado of [-1, 1]) bloques.push({ x: s.cx + lado * (SALA / 4 + 0.5), z: zp, w: SALA / 2 - 1, d: MURO });
   }

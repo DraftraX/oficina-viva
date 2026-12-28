@@ -21,7 +21,7 @@ export class Personaje {
   constructor(p: Persona) {
     const n = p.aspecto, jefe = p.dep === 'direccion';
     const piel = PIEL[(n * 5 + 1) % PIEL.length], pelo = PELO[(n * 3 + 2) % PELO.length];
-    const ropa = jefe ? '#e07a52' : mezcla(colorDe(p.dep), ['#ffffff', '#23302e', '#ffffff'][n % 3], [0, 0.18, 0.3][n % 3]);
+    const ropa = jefe ? '#d97757' : mezcla(colorDe(p.dep), ['#ffffff', '#23302e', '#ffffff'][n % 3], [0, 0.18, 0.3][n % 3]);
     const q = new Piezas(), o = { x: 0, z: 0 };
     const malla = (sombra = true) => { const m = new Mesh(q.geometria(), mat); m.castShadow = sombra; m.receiveShadow = true; return m; };
 

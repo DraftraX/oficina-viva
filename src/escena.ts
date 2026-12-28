@@ -8,8 +8,8 @@ import { FONDO, MEDIO, type Sala } from './plano.ts';
 
 export interface Margen { izq: number; der: number; arr: number; aba: number }
 const HORAS = {
-  dia: { fondo: '#cfe0dc', cielo: '#ffffff', suelo: '#c9b79d', hemi: 1.75, sol: '#fff1d8', fuerza: 2.1, ventana: '#cfe9f5' },
-  noche: { fondo: '#141c2a', cielo: '#8ea6dd', suelo: '#7a5f46', hemi: 1.45, sol: '#ffd9a0', fuerza: 0.85, ventana: '#26385c' },
+  dia: { fondo: '#dedfdc', cielo: '#ffffff', suelo: '#b7b2a8', hemi: 1.7, sol: '#fff6e8', fuerza: 2.0, ventana: '#e4edf0' },
+  noche: { fondo: '#111213', cielo: '#f3ead9', suelo: '#6a625a', hemi: 1.25, sol: '#ffdcae', fuerza: 1.55, ventana: '#262b33' },
 };
 
 export class Escena {
@@ -84,7 +84,7 @@ export class Escena {
     for (const p of of.gente) { let m = this.gente.get(p.id); if (!m) { m = new Personaje(p); this.gente.set(p.id, m); this.s.add(m.grupo); } m.anima(p, t, dt, of.quieta); }
     const f = this.fijo;
     if (f) {
-      for (const s of f.pantallas) { const p = of.gente.find((q) => q.dep === s.sala && q.puesto === s.puesto); const activa = p?.tarea && p.postura === 'teclea'; s.malla.material.color.set(activa ? (Math.sin(t * 3 + s.puesto) > 0.2 ? '#a8f0dc' : '#8fdcf5') : '#33413f'); }
+      for (const s of f.pantallas) { const p = of.gente.find((q) => q.dep === s.sala && q.puesto === s.puesto); const activa = p?.tarea && p.postura === 'teclea'; s.malla.material.color.set(activa ? (Math.sin(t * 3 + s.puesto) > 0.2 ? '#ffffff' : '#dff1f4') : '#33383a'); }
       const j = of.gente.filter((p) => p.postura === 'juega'); f.pelota.visible = j.length === 2;
       if (j.length === 2) { const k = Math.sin(t * 2.7), b = of.plano.juego; f.pelota.position.set(b.x + k * 1.15, 0.84 + Math.abs(Math.cos(t * 5.4)) * 0.3, b.z + Math.sin(t * 1.9) * 0.3); }
     }

@@ -3,7 +3,7 @@ import { DIRECCION, departamento } from './datos.ts';
 import { creaPlano, type Lugar, type Plano, type Punto } from './plano.ts';
 
 export type Postura = 'parado' | 'camina' | 'teclea' | 'sofa' | 'cafe' | 'habla' | 'juega' | 'escribe' | 'pide' | 'celebra';
-export interface Tarea { id: string; titulo: string; texto: string; dura?: number; hecho: number; vivo: boolean; desde: number }
+export interface Tarea { id: string; titulo: string; texto: string; dura?: number; hecho: number; vivo: boolean; desde: number; inicio?: number; dep?: string }
 interface Paso { ir?: Punto; giro?: number; hace?: Postura; seg?: number; dice?: string; espera?: string; al?: () => void }
 export interface Persona {
   id: string; nombre: string; rol: string; dep: string; puesto: number; aspecto: number; x: number; z: number; giro: number;
