@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oficina Viva: mira trabajar a tus agentes de Claude</title>
+<meta name="description" content="Ponle nombre y logo a tu empresa, elige sus áreas y mira a tus agentes trabajar, conversar y tomar café en su propia oficina en 3D.">
+<link rel="canonical" href="https://oficina.archity.pe/">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_PE">
+<meta property="og:title" content="Oficina Viva"><meta property="og:description" content="La oficina en 3D donde ves trabajar a tus agentes de Claude Code.">
+<meta property="og:url" content="https://oficina.archity.pe/"><meta property="og:image" content="https://oficina.archity.pe/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#cfe0dc">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body data-vista="inicio">
+<canvas id="escena" aria-hidden="true"></canvas>
+<div id="rotulos"></div>
+<div id="globos" aria-hidden="true"></div>
+
+<header id="barra" hidden>
+  <button id="marca" type="button" aria-label="Editar empresa"><span id="marca-logo"></span><span id="marca-nombre"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+  <div class="grupo">
+    <button id="conectar" type="button"><span class="punto"></span><span id="conectar-texto">Conectar con Claude Code</span></button>
+    <button id="ver-equipo" type="button" aria-expanded="false" aria-controls="panel">Equipo</button>
+  </div>
+</header>
+
+<main>
+  <h1 class="oculto">Oficina Viva</h1>
+  <section id="inicio" aria-labelledby="t-inicio">
+    <form id="alta" novalidate>
+      <p class="sello">Oficina Viva</p>
+      <h2 id="t-inicio">Abre la oficina de tu empresa</h2>
+      <p class="guia" id="guia-inicio">Tus agentes de Claude trabajan aquí. Cuando no tienen nada que hacer, van por un café.</p>
+      <label for="pedido-inicial">Cuéntame de tu empresa</label>
+      <textarea id="pedido-inicial" rows="3" maxlength="400" placeholder="Mi empresa se llama Nube Verde y necesita marketing, desarrollo, seguridad y SEO"></textarea>
+      <div class="dos">
+        <div><label for="nombre">Nombre</label><input id="nombre" maxlength="32" autocomplete="organization" placeholder="Nube Verde"></div>
+        <div><span class="etiqueta" id="l-color">Color</span><label class="color"><input id="color" type="color" value="#e8573f" aria-labelledby="l-color"><span id="color-texto">#e8573f</span></label></div>
+      </div>
+      <div class="logo">
+        <span id="vista-logo"></span>
+        <label class="boton suave" for="logo">Subir logo</label><input id="logo" class="oculto" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+        <button id="quitar-logo" class="texto" type="button" hidden>Quitar</button>
+        <small>Se queda en tu navegador.</small>
+      </div>
+      <fieldset><legend>Áreas <span id="cuenta-areas"></span></legend><div id="areas"></div></fieldset>
+      <p id="error" role="alert"></p>
+      <div class="acciones"><button class="boton" type="submit" id="abrir">Abrir mi oficina</button><button class="texto" type="button" id="cancelar" hidden>Cancelar</button></div>
+      <p class="pie">Hecho por <a href="https://draftrax.archity.pe">Manuel Gómez</a></p>
+    </form>
+  </section>
+
+  <aside id="panel" aria-label="Equipo" hidden>
+    <div class="cabeza"><h2>Equipo</h2><p id="resumen" aria-live="polite"></p><button id="cerrar-panel" type="button" aria-label="Cerrar equipo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="pedidos" aria-live="polite"></div>
+    <div id="lista"></div>
+  </aside>
+
+  <form id="mando" hidden>
+    <div id="ejemplos"></div>
+    <div class="caja"><label class="oculto" for="pide">Pide algo a tu equipo</label><input id="pide" maxlength="300" autocomplete="off" placeholder="Pide algo a tu equipo"><button type="submit" class="boton">Pedir</button></div>
+    <p id="modo"></p>
+  </form>
+  <div id="vista" hidden role="group" aria-label="Vista"><button type="button" id="mas" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="menos" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" id="todo" aria-label="Ver toda la oficina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" id="hora" aria-label="Cambiar a noche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg></button></div>
+  <div id="aviso" role="status"></div>
+</main>
+
+<dialog id="ayuda" aria-labelledby="t-ayuda">
+  <button class="cerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="t-ayuda">Conecta tu Claude Code</h2>
+  <p>Verás a Claude y a sus subagentes reales entrar a su área y trabajar. Nada sale de tu computadora.</p>
+  <ol>
+    <li><p>En Claude Code, instala el complemento:</p><div class="codigo"><code>/plugin install mi-equipo --marketplace DraftraX/mi-equipo</code><button type="button" data-copia>Copiar</button></div></li>
+    <li><p>Pídele tu oficina a Claude:</p><div class="codigo"><code>Crea la oficina de mi empresa Nube Verde con marketing, desarrollo y SEO</code><button type="button" data-copia>Copiar</button></div></li>
+    <li><p>Vuelve aquí y conéctate. Si tu navegador pregunta por la red local, acepta.</p></li>
+  </ol>
+  <div class="acciones"><button type="button" class="boton" id="intentar">Conectar</button><a class="texto" href="http://127.0.0.1:4820/">Abrir la oficina local</a></div>
+  <p id="estado-conexion" role="status"></p>
+</dialog>
+<noscript><p class="sin-js">Oficina Viva necesita JavaScript para dibujar la oficina.</p></noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
